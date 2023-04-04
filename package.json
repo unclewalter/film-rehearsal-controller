@@ -1,5 +1,5 @@
 {
-  "devDependencies": {
+  "dependencies": {
     "csv-parse": "^5.3.6"
   }
 }
