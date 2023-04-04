@@ -89,11 +89,11 @@
         "onValue": "",
         "widgets": [
           {
-            "type": "matrix",
+            "type": "switch",
             "top": "10rem",
             "left": "10rem",
             "lock": false,
-            "id": "bar_selector",
+            "id": "rehearsal_mark_selector",
             "visible": true,
             "interaction": true,
             "comments": "",
@@ -112,18 +112,8 @@
             "padding": "auto",
             "html": "",
             "css": ":host {\n  width: calc(100% - 220rem);\n  height: calc(100% - 150rem);\n}\n",
-            "colorBg": "auto",
             "layout": "grid",
-            "justify": "start",
-            "gridTemplate": 6,
-            "contain": true,
-            "scroll": true,
-            "innerPadding": true,
-            "variables": "@{parent.variables}",
-            "traversing": false,
-            "widgetType": "button",
-            "quantity": 48,
-            "props": "JS{{\nvar props = {}\nprops.mode = \"push\"\nprops.address = \"/cue/\"+($+1)+\"/go\"\nprops.label = \"button \" + ($+1)\nprops.visible = false\nreturn props\n}}",
+            "gridTemplate": 12,
             "value": "",
             "default": "",
             "linkId": "",
@@ -136,8 +126,10 @@
             "bypass": false,
             "onCreate": "",
             "onValue": "",
-            "widgets": [],
-            "tabs": []
+            "colorTextOn": "auto",
+            "wrap": false,
+            "values": "OSC{/rehearsal_marks, }",
+            "mode": "tap"
           },
           {
             "type": "panel",
@@ -170,7 +162,6 @@
             "contain": true,
             "scroll": true,
             "innerPadding": true,
-            "verticalTabs": false,
             "variables": "@{parent.variables}",
             "traversing": false,
             "value": "",
@@ -214,7 +205,7 @@
                 "layout": "vertical",
                 "gridTemplate": "",
                 "wrap": true,
-                "values": "VAR{cues, \"load cues\"}",
+                "values": "OSC{/cues, no cues loaded}",
                 "mode": "tap",
                 "value": "",
                 "default": "",
@@ -226,11 +217,12 @@
                 "target": "",
                 "ignoreDefaults": false,
                 "bypass": false,
-                "onCreate": "var cues = getVar('this', 'cues')\nlocals.cues_height = cues.length * 40;",
-                "onValue": "var cues = getVar('this', 'cues')\nlocals.cues_height = cues.length * 40;"
+                "onCreate": "// var cues = getVar('this', 'cues')\n// locals.cues_height = cues.length * 40;",
+                "onValue": "// var cues = getVar('this', 'cues')\n// locals.cues_height = cues.length * 40;"
               }
             ],
-            "tabs": []
+            "tabs": [],
+            "verticalTabs": false
           },
           {
             "type": "matrix",
@@ -271,7 +263,7 @@
             "value": "",
             "default": "",
             "linkId": "",
-            "address": "auto",
+            "address": "/transport",
             "preArgs": "",
             "typeTags": "",
             "decimals": 2,
