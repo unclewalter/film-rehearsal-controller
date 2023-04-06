@@ -1,32 +1,49 @@
 const fs = nativeRequire("fs");
 const { parse } = nativeRequire("csv-parse");
-const cues_dict = new Map();
-var cue_list = {};
-var rehearsal_marks;
+
+const cues_map = new Map();
+const cue_list = {};
+var rehearsal_marks = {};
+
+var frame_rate = 25;
+var timecode_offset = 3600;
+
+function TC_string_to_secs(tc_string) {
+    const timecode_tuple = tc_string.split(":").map(parseFloat);
+    let time_secs =
+        3600 * timecode_tuple[0] +      // hrs
+        + 60 * timecode_tuple[1]        // mins
+        + timecode_tuple[2]        // secs
+        + (timecode_tuple[3]) / frame_rate  // frames
+    return time_secs;
+}
 
 module.exports = {
 
     init: function () {
         fs.createReadStream(__dirname + "/cues.csv")
             .pipe(parse({ delimiter: ",", from_line: 2 }))
+            // TODO: Re-factor to split the cues map into acts/parts.
+            // will probably be just a map of maps or something like that.
             .on("data", function (row) {
-                cue_name = row[1];
-                if (!cues_dict.has(cue_name)) {
-                    cues_dict.set(row[1], [{
+                if (!cues_map.has(row[1])) {
+                    cues_map.set(row[1], [{
                         timecode: row[0],
-                        rehearsal_mark: row[2]
+                        rehearsal_mark: row[2],
+                        video_cue: row[3]
                     }])
                 } else {
-                    dict_existing = cues_dict.get(row[1]);
+                    dict_existing = cues_map.get(row[1]);
                     dict_existing.push({
                         timecode: row[0],
-                        rehearsal_mark: row[2]
+                        rehearsal_mark: row[2],
+                        video_cue: row[3]
                     });
-                    cues_dict.set(row[1], dict_existing);
+                    cues_map.set(row[1], dict_existing);
                 }
             })
             .on('close', function (row) {
-                for (let [key, value] of cues_dict) {
+                for (let [key, value] of cues_map) {
                     cue_list[key] = key;
                 }
             });
@@ -38,9 +55,17 @@ module.exports = {
 
         var { address, args, host, port } = data
 
-        if (address === '/cues_file') {
-
+        if (address === '/set_TC_offset' && args[0].value) {
+            timecode_offset = TC_string_to_secs(args[0].value, frame_rate)
         }
+
+        if (address === '/set_frame_rate' && args[0].value) {
+            frame_rate = args[0].value;
+        }
+
+        // if (address === '/cues_file' && args[0].value) {
+        // TODO: Add functionality to specify cues file from QLab
+        // }
 
         return { address, args, host, port }
 
@@ -52,39 +77,29 @@ module.exports = {
 
         if (address === '/cue_list') {
             receive('/cues', cue_list);
-            rehearsal_marks = cues_dict.get(args[0].value);
-            var widgets = {};
+            rehearsal_marks = cues_map.get(args[0].value);
+            var rehearsal_mark_display = {};
             if (rehearsal_marks) {
                 for (const rehearsal_mark of rehearsal_marks) {
-                    widgets[rehearsal_mark.rehearsal_mark] = rehearsal_mark.rehearsal_mark;
+                    rehearsal_mark_display[rehearsal_mark.rehearsal_mark] = rehearsal_mark.rehearsal_mark;
                 }
             }
 
-            receive('/rehearsal_marks', widgets);
+            receive('/rehearsal_marks', rehearsal_mark_display);
         }
 
-        var list = {};
-        if (address === '/rehearsal_mark_selector') {
-            if (rehearsal_marks) {
-                for (const rehearsal_mark of rehearsal_marks) {
-                    list[rehearsal_mark.rehearsal_mark] = rehearsal_mark.timecode;
-                }
-            }
-            var timecode_str = list[args[0].value];
-            var timecode_tuple = timecode_str.split(":");
-            var timecode_offset = 3600;
+        if (address === '/rehearsal_mark_selector' && rehearsal_marks) {
 
-            var time_secs = 
-                3600 * parseFloat(timecode_tuple[0]) + 
-                + 60 * parseFloat(timecode_tuple[1])
-                + parseFloat(timecode_tuple[2])
-                + (parseFloat(timecode_tuple[3]) / 25)
-                - timecode_offset;
-            
-            address = "/cue/1/loadAt"
+            var rehearsal_mark = rehearsal_marks
+                .find(({ rehearsal_mark }) => rehearsal_mark === args[0].value);
+
+
+            var timecode_tuple = rehearsal_mark.timecode.split(":").map(parseFloat);
+
+            address = "/cue/" + rehearsal_mark.video_cue + "/loadAt"
             args[0].type = 'f';
-            args[0].value = time_secs;
-
+            args[0].value = TC_string_to_secs(rehearsal_mark.timecode) - timecode_offset;
+            console.log();
             console.log(address, args[0].value);
 
         }
@@ -93,7 +108,7 @@ module.exports = {
     },
 
     unload: function () {
-        
+
     },
 
 }
