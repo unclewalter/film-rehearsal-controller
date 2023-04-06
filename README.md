@@ -20,3 +20,9 @@
 - Connect iPad to same network as the QLab machine
 
 - Either scan QR code in launcher window or manually type in URL
+
+## TODO: 
+
+- Implement forward and rewind. 
+
+- Implement `/cues_file` message so that any file can be loaded through the QLab workspace.
