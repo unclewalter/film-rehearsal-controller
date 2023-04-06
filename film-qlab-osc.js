@@ -57,10 +57,12 @@ module.exports = {
 
         if (address === '/set_TC_offset' && args[0].value) {
             timecode_offset = TC_string_to_secs(args[0].value, frame_rate)
+            console.log("Setting timecode offset to "+timecode_offset+" secs");
         }
 
         if (address === '/set_frame_rate' && args[0].value) {
             frame_rate = args[0].value;
+            console.log("Setting framerate to "+frame_rate+"fps");
         }
 
         // if (address === '/cues_file' && args[0].value) {
@@ -99,7 +101,6 @@ module.exports = {
             address = "/cue/" + rehearsal_mark.video_cue + "/loadAt"
             args[0].type = 'f';
             args[0].value = TC_string_to_secs(rehearsal_mark.timecode) - timecode_offset;
-            console.log();
             console.log(address, args[0].value);
 
         }
