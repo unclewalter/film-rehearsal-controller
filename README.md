@@ -2,6 +2,8 @@
 
 ## Setting up
 
+Install [Open Stage Control](http://openstagecontrol.ammd.net) if you haven't already
+
 Launch Open Stage Control
 
 Configure with these settings:
