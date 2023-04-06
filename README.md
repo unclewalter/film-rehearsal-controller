@@ -2,15 +2,16 @@
 
 ## Setting up
 
-Install [Open Stage Control](http://openstagecontrol.ammd.net) if you haven't already
+- Install [Open Stage Control](http://openstagecontrol.ammd.net) if you haven't already
 
-Launch Open Stage Control
+- Launch Open Stage Control
 
-Configure with these settings:
+- Configure with these settings:  
+  send: **127.0.0.1:53000**  
+  osc-port: **58000**  
+  load: **controller-view.json**  
 
-send: 127.0.0.1:53000
-osc-port: 58000
-load: controller-view.json
+- make sure your cues.csv file is in the same directory as the project
 
 ## Launching
 
