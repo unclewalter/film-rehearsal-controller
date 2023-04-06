@@ -15,6 +15,7 @@ var rehearsal_marks = {};
 
 var frame_rate = 25;
 var timecode_offset = 3600;
+var current_video_cue = "1";
 
 function TC_string_to_secs(tc_string) {
     const timecode_tuple = tc_string.split(":").map(parseFloat);
@@ -102,12 +103,24 @@ module.exports = {
 
             var timecode_tuple = rehearsal_mark.timecode.split(":").map(parseFloat);
 
-            address = "/cue/" + rehearsal_mark.video_cue + "/loadAt"
+            current_video_cue = rehearsal_mark.video_cue;
+
+            address = "/cue/" + rehearsal_mark.video_cue + "/loadAt";
             args[0].type = 'f';
             args[0].value = TC_string_to_secs(rehearsal_mark.timecode) - timecode_offset;``
             console.log(address, args[0].value);
 
         }
+
+        if (address === "/resume") {
+            address = "/cue/"+current_video_cue+"/start"
+        }
+
+        if (address === "/pause" || address === "/stop") {
+            args = [];
+        }
+
+        // TODO: Implement rewind and fast forward.
 
         return { address, args, host, port }
     },
