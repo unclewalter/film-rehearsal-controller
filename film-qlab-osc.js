@@ -127,12 +127,10 @@ module.exports = {
         }
 
         if (address === "/backward") {
-            address = "/cue/"+current_video_cue+"/loadAt/+"
+            address = "/cue/"+current_video_cue+"/loadAt/-"
             args[0].type = "f";
             args[0].value = 5.0;
         }
-
-        // TODO: Implement rewind and fast forward.
 
         return { address, args, host, port }
     },
