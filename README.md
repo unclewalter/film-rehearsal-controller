@@ -23,6 +23,4 @@
 
 ## TODO: 
 
-- Implement forward and rewind. 
-
-- Implement `/cues_file` message so that any file can be loaded through the QLab workspace.
+- Implement `/cues_file` message so that any file can be loaded through the QLab workspace

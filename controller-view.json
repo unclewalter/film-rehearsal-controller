@@ -259,7 +259,7 @@
             "traversing": false,
             "widgetType": "button",
             "quantity": 5,
-            "props": "JS{{\nvar props = {}\nprops.mode = \"push\"\nvar labels = [\"^play\", \"^pause\", \"^backward\", \"^forward\", \"^stop\"]\nvar addresses = [\"/resume\", \"/pause\", \"\", \"\", \"/stop\"]\nprops.address = addresses[$]\nprops.label = labels[$]\nreturn props\n}}",
+            "props": "JS{{\nvar props = {}\nprops.mode = \"push\"\nvar labels = [\"^play\", \"^pause\", \"^backward\", \"^forward\", \"^stop\"]\nvar addresses = [\"/resume\", \"/pause\", \"/backward\", \"/forward\", \"/stop\"]\nprops.address = addresses[$]\nprops.label = labels[$]\nreturn props\n}}",
             "value": "",
             "default": "",
             "linkId": "",
