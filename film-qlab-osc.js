@@ -1,3 +1,11 @@
+/* Copyright (C) 2023 Kevan Atkins - All Rights Reserved
+   Provided "as is" and any express or implied warranties
+   including, but not limited to, marchantability, fitness 
+   for purpose are disclaimed. Basically if you bork your 
+   show with this, it's on you.
+   Use as directed. Do not ingest, inhale or rub on skin. 
+*/
+
 const fs = nativeRequire("fs");
 const { parse } = nativeRequire("csv-parse");
 
@@ -11,10 +19,10 @@ var timecode_offset = 3600;
 function TC_string_to_secs(tc_string) {
     const timecode_tuple = tc_string.split(":").map(parseFloat);
     let time_secs =
-        3600 * timecode_tuple[0] +      // hrs
-        + 60 * timecode_tuple[1]        // mins
-        + timecode_tuple[2]        // secs
-        + (timecode_tuple[3]) / frame_rate  // frames
+        3600 * timecode_tuple[0]         // hrs
+        + 60 * timecode_tuple[1]         // mins
+        + timecode_tuple[2]              // secs
+        + timecode_tuple[3] / frame_rate // frames
     return time_secs;
 }
 
@@ -23,8 +31,6 @@ module.exports = {
     init: function () {
         fs.createReadStream(__dirname + "/cues.csv")
             .pipe(parse({ delimiter: ",", from_line: 2 }))
-            // TODO: Re-factor to split the cues map into acts/parts.
-            // will probably be just a map of maps or something like that.
             .on("data", function (row) {
                 if (!cues_map.has(row[1])) {
                     cues_map.set(row[1], [{
@@ -48,8 +54,6 @@ module.exports = {
                 }
             });
     },
-
-
 
     oscInFilter: function (data) {
 
@@ -100,7 +104,7 @@ module.exports = {
 
             address = "/cue/" + rehearsal_mark.video_cue + "/loadAt"
             args[0].type = 'f';
-            args[0].value = TC_string_to_secs(rehearsal_mark.timecode) - timecode_offset;
+            args[0].value = TC_string_to_secs(rehearsal_mark.timecode) - timecode_offset;``
             console.log(address, args[0].value);
 
         }
