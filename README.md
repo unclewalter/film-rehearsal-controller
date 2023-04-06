@@ -1,0 +1,19 @@
+# Film Rehearsal Controller
+
+## Setting up
+
+Launch Open Stage Control
+
+Configure with these settings:
+
+send: 127.0.0.1:53000
+osc-port: 58000
+load: controller-view.json
+
+## Launching
+
+- Hit play icon in top left of launcher window
+
+- Connect iPad to same network as the QLab machine
+
+- Either scan QR code in launcher window or manually type in URL

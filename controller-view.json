@@ -205,7 +205,7 @@
                 "layout": "vertical",
                 "gridTemplate": "",
                 "wrap": true,
-                "values": "OSC{/cues, no cues loaded}",
+                "values": "OSC{/cues, load cue list}",
                 "mode": "tap",
                 "value": "",
                 "default": "",
