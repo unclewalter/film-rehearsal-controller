@@ -24,3 +24,5 @@
 ## TODO: 
 
 - Implement `/cues_file` message so that any file can be loaded through the QLab workspace
+
+- Fix issue with webkit browsers (goddamnit, Apple) on iOS that causes scroll overflows to not work.
