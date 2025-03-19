@@ -11,7 +11,7 @@
   osc-port: **58000**  
   load: **controller-view.json**  
 
-- make sure your cues.csv file is in the same directory as the project
+- make sure your cues.csv file is in the same directory as the QLab file
 
 ## Launching
 
@@ -20,7 +20,3 @@
 - Connect iPad to same network as the QLab machine
 
 - Either scan QR code in launcher window or manually type in URL
-
-## TODO: 
-
-- Implement `/cues_file` message so that any file can be loaded through the QLab workspace
