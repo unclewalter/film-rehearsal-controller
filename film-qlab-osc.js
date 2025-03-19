@@ -1,9 +1,8 @@
-/* Copyright (C) 2023 Kevan Atkins - All Rights Reserved
+/* Copyright (C) 2025 Kevan Atkins - All Rights Reserved
    Provided "as is" and any express or implied warranties
    including, but not limited to, marchantability, fitness 
    for purpose are disclaimed. Basically if you bork your 
    show with this, it's on you.
-   Use as directed. Do not ingest, inhale or rub on skin. 
 */
 
 const fs = nativeRequire("fs");
@@ -27,11 +26,26 @@ function TC_string_to_secs(tc_string) {
     return time_secs;
 }
 
-module.exports = {
+function QLab_time_string_to_secs(tc_string) {
+    const timecode_tuple = tc_string.split(":").map(parseFloat);
+    if (timecode_tuple.length < 3) {
+        timecode_tuple.unshift(0);
+    }
+    if (timecode_tuple.length < 2) {
+        timecode_tuple.unshift(0); 
+    }
+    let time_secs =
+        3600 * timecode_tuple[0]         // hrs
+        + 60 * timecode_tuple[1]         // mins
+        + timecode_tuple[2]              // secs
+    return time_secs;
+}
 
-    init: function () {
-        fs.createReadStream(__dirname + "/cues.csv")
-            .pipe(parse({ delimiter: ",", from_line: 2 }))
+function get_CSV(working_dir) {
+        const path = working_dir + "/cues.csv";
+        console.log("Loading CSV: ", path);
+        fs.createReadStream(path)
+            .pipe(parse({ delimiter: ",", from_line: 1 }))
             .on("data", function (row) {
                 if (!cues_map.has(row[1])) {
                     cues_map.set(row[1], [{
@@ -51,9 +65,20 @@ module.exports = {
             })
             .on('close', function (row) {
                 for (let [key, value] of cues_map) {
-                    cue_list[key] = key;
+                    if (key !== 'cue_name') {
+                        cue_list[key] = key;
+                    }
                 }
+                console.log("cues_map:",cues_map);
+                
+                send("localhost", 53001, "/cues");
             });
+}
+
+module.exports = {
+
+    init: function () {
+        send("localhost", 53000, "/basePath");;
     },
 
     oscInFilter: function (data) {
@@ -70,9 +95,10 @@ module.exports = {
             console.log("Setting framerate to "+frame_rate+"fps");
         }
 
-        // if (address === '/cues_file' && args[0].value) {
-        // TODO: Add functionality to specify cues file from QLab
-        // }
+        if (address === '/reply/basePath' && args[0].value) {
+            working_dir = JSON.parse(args[0].value).data;
+            get_CSV(working_dir);
+        }
 
         return { address, args, host, port }
 
@@ -95,19 +121,29 @@ module.exports = {
             receive('/rehearsal_marks', rehearsal_mark_display);
         }
 
+        if (address === '/reload') {
+            send("localhost", 53000, "/basePath");
+        }
+
         if (address === '/rehearsal_mark_selector' && rehearsal_marks) {
 
             var rehearsal_mark = rehearsal_marks
                 .find(({ rehearsal_mark }) => rehearsal_mark === args[0].value);
 
 
-            var timecode_tuple = rehearsal_mark.timecode.split(":").map(parseFloat);
 
             current_video_cue = rehearsal_mark.video_cue;
 
             address = "/cue/" + rehearsal_mark.video_cue + "/loadAt";
             args[0].type = 'f';
-            args[0].value = TC_string_to_secs(rehearsal_mark.timecode) - timecode_offset;``
+            const cues_metadata = cues_map.get("cue_name")[0];
+            if (cues_metadata.timecode === "timecode") {
+                args[0].value = TC_string_to_secs(rehearsal_mark.timecode) - timecode_offset;
+            }
+            
+            if (cues_metadata.timecode === "time") {
+                args[0].value = QLab_time_string_to_secs(rehearsal_mark.timecode);
+            }
             console.log(address, args[0].value);
 
         }
