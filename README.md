@@ -8,7 +8,7 @@
 
 - Configure with these settings:  
   send: **127.0.0.1:53000**  
-  osc-port: **58000**  
+  osc-port: **53001**  
   load: **controller-view.json**  
 
 - make sure your cues.csv file is in the same directory as the QLab file
