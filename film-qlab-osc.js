@@ -82,8 +82,9 @@ module.exports = {
     },
 
     oscInFilter: function (data) {
-
         var { address, args, host, port } = data
+
+        console.log('OSC recv:', address, args);
 
         if (address === '/set_TC_offset' && args[0].value) {
             timecode_offset = TC_string_to_secs(args[0].value, frame_rate)
@@ -98,6 +99,20 @@ module.exports = {
         if (address === '/reply/basePath' && args[0].value) {
             working_dir = JSON.parse(args[0].value).data;
             get_CSV(working_dir);
+        }
+
+        if (address === '/reply/cue/'+current_video_cue+'/valuesForKeys'
+            && !(JSON.parse(args[0].value).data.isPaused)
+            && !(JSON.parse(args[0].value).data.isRunning)
+        ) 
+        {
+            console.log('/reply/cue/'+current_video_cue+'/valuesForKeys');
+            setTimeout(() => {
+                send('localhost', 53000, '/cue/'+current_video_cue+'/start');       
+            }, 50);
+            setTimeout(() => {
+                send('localhost', 53000, '/pause');       
+            }, 100);
         }
 
         return { address, args, host, port }
@@ -144,6 +159,10 @@ module.exports = {
             if (cues_metadata.timecode === "time") {
                 args[0].value = QLab_time_string_to_secs(rehearsal_mark.timecode);
             }
+            
+            send('localhost', 53000, 
+                 '/cue/'+current_video_cue+'/valuesForKeys', 
+                 '[\"isPaused\"\,\"isRunning\"]');
             console.log(address, args[0].value);
 
         }
@@ -174,5 +193,4 @@ module.exports = {
     unload: function () {
 
     },
-
 }
