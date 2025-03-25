@@ -146,6 +146,9 @@ module.exports = {
                 .find(({ rehearsal_mark }) => rehearsal_mark === args[0].value);
 
 
+            if (current_video_cue != rehearsal_mark.video_cue) {
+                send('localhost', 53000, '/cue/'+current_video_cue+'/stop');
+            }
 
             current_video_cue = rehearsal_mark.video_cue;
 
